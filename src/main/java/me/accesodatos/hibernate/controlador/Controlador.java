@@ -9,6 +9,7 @@ import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.EntityTransaction;
 import jakarta.persistence.Persistence;
 import jakarta.persistence.Query;
+import jakarta.persistence.TypedQuery;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
@@ -17,6 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Logger;
 import me.accesodatos.hibernate.modelo.Alumno;
+import me.accesodatos.hibernate.modelo.Matricula;
 import me.accesodatos.hibernate.modelo.Modulo;
 import me.accesodatos.hibernate.utilidades.ImportarDatosAlumnos;
 import me.accesodatos.hibernate.utilidades.ImportarDatosModulos;
@@ -81,6 +83,7 @@ public class Controlador {
         }
 
     }
+    
 
     public void ingestarDatosAlumnos(String rutaFichero) {
         //Leemos el fichero de datos
@@ -120,6 +123,40 @@ public class Controlador {
         }
 
     }
+     public void listaAlumnosMatriculados( ){
+        
+        try(EntityManagerFactory emf = Persistence.createEntityManagerFactory(this.nombre_pu);EntityManager em = emf.createEntityManager();){
+            
+            TypedQuery<Matricula> query = em.createQuery(
+                    "SELECT m FROM Matricula m  JOIN FETCH  m.alumno a JOIN FETCH m.moduloFP mo ORDER BY a.apellidos ASC , a.nombre ASC ",
+                    Matricula.class
+            );
+            
+            List<Matricula> resultado = query.getResultList();
+            
+            if ( resultado.isEmpty()){
+                System.out.println("No hay alumnos matriculdos actualmente");
+                
+            }else{
+                System.out.println("=".repeat(20)+"LISTADO DE ALUMNOS MATRICULADOS "+"=".repeat(20));
+                for (Matricula m : resultado){
+                    System.out.printf("Alumno : %S %s (%s) | Modulo [$s] %s%n : ",
+                    m.getAlumno().getNombre(),
+                    m.getAlumno().getApellidos(),
+                    m.getAlumno().getCorreoElectronico(),
+                    m.getModuloFP().getCodModulo(),
+                    m.getModuloFP().getNombreModulo());
+                }
+            }
+                
+            
+        }catch (Exception e){
+            System.err.println("Error durante el proceso de listado de matriculas con idAlumno  \n");
+            e.printStackTrace();
+
+        }
+        
+    }  
 
     public void ingesterDatosModulos(String rutaFichero) {
 //Leemos el fichero de datos
